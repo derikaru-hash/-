@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>和食エージェント | Washoku Agent — Japanese Culinary Talent for the World</title>
+  <style>
+    :root {
+      --red:    #c0392b;
+      --dark:   #1a1a1a;
+      --mid:    #3d3d3d;
+      --light:  #f5f0eb;
+      --gold:   #b8860b;
+      --white:  #ffffff;
+      --accent: #e8d5b0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Hiragino Mincho ProN', 'Yu Mincho', Georgia, serif;
+      background: var(--white);
+      color: var(--dark);
+      line-height: 1.8;
+    }
+
+    /* ─── Nav ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 5%;
+      background: rgba(26,26,26,0.92);
+      backdrop-filter: blur(8px);
+    }
+    .nav-logo {
+      font-size: 1.1rem;
+      color: var(--white);
+      letter-spacing: .15em;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      color: rgba(255,255,255,.75);
+      text-decoration: none;
+      font-size: .85rem;
+      letter-spacing: .08em;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    /* ─── Hero ─── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0f0f0f 0%, #1e1410 60%, #2a1a0a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 5% 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '和';
+      position: absolute;
+      font-size: 40vw;
+      color: rgba(255,255,255,.025);
+      font-family: 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      user-select: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: .75rem;
+      letter-spacing: .2em;
+      padding: 6px 18px;
+      margin-bottom: 32px;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      color: var(--white);
+      letter-spacing: .04em;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--gold);
+    }
+    .hero-sub {
+      font-size: clamp(.95rem, 2vw, 1.2rem);
+      color: rgba(255,255,255,.6);
+      max-width: 600px;
+      margin: 0 auto 48px;
+      letter-spacing: .03em;
+    }
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn-primary {
+      background: var(--red);
+      color: var(--white);
+      padding: 16px 40px;
+      text-decoration: none;
+      font-size: .95rem;
+      letter-spacing: .1em;
+      transition: background .2s, transform .2s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #a93226; transform: translateY(-2px); }
+    .btn-outline {
+      border: 1px solid rgba(255,255,255,.4);
+      color: rgba(255,255,255,.8);
+      padding: 16px 40px;
+      text-decoration: none;
+      font-size: .95rem;
+      letter-spacing: .1em;
+      transition: border-color .2s, color .2s;
+    }
+    .btn-outline:hover { border-color: var(--white); color: var(--white); }
+
+    /* ─── Section base ─── */
+    section { padding: 100px 5%; }
+    .section-label {
+      font-size: .75rem;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+      letter-spacing: .04em;
+      line-height: 1.3;
+      margin-bottom: 24px;
+    }
+    .section-lead {
+      font-size: 1.05rem;
+      color: var(--mid);
+      max-width: 620px;
+      line-height: 1.9;
+    }
+
+    /* ─── About ─── */
+    .about {
+      background: var(--light);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .about-visual {
+      aspect-ratio: 4/5;
+      background: linear-gradient(135deg, #1a1a1a 0%, #3d2b1a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8rem;
+      color: rgba(255,255,255,.12);
+      font-family: 'Hiragino Mincho ProN', serif;
+      position: relative;
+      overflow: hidden;
+    }
+    .about-visual::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 30px,
+        rgba(184,134,11,.04) 30px,
+        rgba(184,134,11,.04) 31px
+      );
+    }
+    .about-visual-kanji {
+      position: relative;
+      z-index: 1;
+      font-size: 9rem;
+      color: rgba(184,134,11,.4);
+    }
+
+    /* ─── How it works ─── */
+    .how {
+      background: var(--dark);
+      text-align: center;
+    }
+    .how .section-title { color: var(--white); }
+    .how .section-label { color: var(--gold); }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2px;
+      margin-top: 60px;
+    }
+    .step {
+      background: #242424;
+      padding: 48px 32px;
+      text-align: left;
+      position: relative;
+      transition: background .2s;
+    }
+    .step:hover { background: #2c2c2c; }
+    .step-num {
+      font-size: 3.5rem;
+      color: rgba(255,255,255,.06);
+      font-family: Georgia, serif;
+      font-weight: bold;
+      line-height: 1;
+      margin-bottom: 24px;
+    }
+    .step-icon {
+      font-size: 2rem;
+      margin-bottom: 16px;
+    }
+    .step h3 {
+      font-size: 1rem;
+      color: var(--white);
+      letter-spacing: .06em;
+      margin-bottom: 12px;
+    }
+    .step p {
+      font-size: .85rem;
+      color: rgba(255,255,255,.5);
+      line-height: 1.8;
+    }
+    .step-bar {
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px;
+      height: 100%;
+      background: var(--red);
+    }
+
+    /* ─── Features ─── */
+    .features {
+      background: var(--white);
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 40px;
+      margin-top: 60px;
+    }
+    .feature-card {
+      border-top: 2px solid var(--accent);
+      padding-top: 32px;
+    }
+    .feature-card h3 {
+      font-size: 1.05rem;
+      letter-spacing: .06em;
+      margin-bottom: 12px;
+      color: var(--dark);
+    }
+    .feature-card p {
+      font-size: .9rem;
+      color: var(--mid);
+      line-height: 1.85;
+    }
+    .feature-icon {
+      font-size: 1.8rem;
+      margin-bottom: 16px;
+    }
+
+    /* ─── Stats ─── */
+    .stats {
+      background: var(--red);
+      padding: 80px 5%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 40px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      color: var(--white);
+      font-family: Georgia, serif;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .stat-label {
+      font-size: .8rem;
+      color: rgba(255,255,255,.75);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    /* ─── Testimonial ─── */
+    .testimonials {
+      background: var(--light);
+    }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 32px;
+      margin-top: 60px;
+    }
+    .testimonial-card {
+      background: var(--white);
+      padding: 40px 36px;
+      box-shadow: 0 2px 20px rgba(0,0,0,.06);
+    }
+    .testimonial-card blockquote {
+      font-size: .95rem;
+      color: var(--mid);
+      line-height: 1.9;
+      margin-bottom: 28px;
+      quotes: '\201C''\201D';
+    }
+    .testimonial-card blockquote::before {
+      content: open-quote;
+      font-size: 2.5rem;
+      color: var(--red);
+      line-height: 0;
+      vertical-align: -0.6em;
+      margin-right: 4px;
+    }
+    .testimonial-author {
+      font-size: .8rem;
+      color: var(--gold);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .testimonial-role {
+      font-size: .8rem;
+      color: rgba(0,0,0,.4);
+      margin-top: 4px;
+    }
+
+    /* ─── CTA Section ─── */
+    .cta-section {
+      background: linear-gradient(135deg, #1a1a1a 0%, #2a1a0a 100%);
+      text-align: center;
+      padding: 120px 5%;
+    }
+    .cta-section .section-title { color: var(--white); margin-bottom: 16px; }
+    .cta-section .section-label { color: var(--gold); }
+    .cta-section p {
+      color: rgba(255,255,255,.6);
+      font-size: 1rem;
+      max-width: 500px;
+      margin: 0 auto 48px;
+    }
+    .cta-form {
+      display: flex;
+      gap: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+    }
+    .cta-form input {
+      flex: 1;
+      min-width: 220px;
+      padding: 16px 20px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.2);
+      color: var(--white);
+      font-size: .9rem;
+      outline: none;
+      font-family: inherit;
+    }
+    .cta-form input::placeholder { color: rgba(255,255,255,.35); }
+    .cta-form input:focus { border-color: var(--gold); }
+    .cta-form .btn-primary { min-width: 140px; }
+
+    /* ─── Footer ─── */
+    footer {
+      background: #0f0f0f;
+      color: rgba(255,255,255,.4);
+      padding: 48px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .footer-logo {
+      font-size: 1rem;
+      color: rgba(255,255,255,.7);
+      letter-spacing: .15em;
+    }
+    .footer-logo span { color: var(--gold); }
+    .footer-note {
+      font-size: .75rem;
+      font-family: 'Helvetica Neue', sans-serif;
+      line-height: 1.7;
+    }
+    .footer-note a {
+      color: rgba(255,255,255,.4);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* ─── Divider ─── */
+    .divider {
+      width: 40px;
+      height: 2px;
+      background: var(--gold);
+      margin: 24px 0;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+      .about {
+        grid-template-columns: 1fr;
+      }
+      .about-visual { aspect-ratio: 3/2; }
+      nav { padding: 14px 5%; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── Nav ─── -->
+<nav>
+  <a class="nav-logo" href="#">和食<span>エージェント</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">サービスについて</a></li>
+    <li><a href="#how">業務フロー</a></li>
+    <li><a href="#features">特長</a></li>
+    <li><a href="#contact">お問い合わせ</a></li>
+    <li><a href="app.html" style="color:#b8860b; border:1px solid #b8860b; padding:4px 12px;">マッチングツール</a></li>
+  </ul>
+</nav>
+
+<!-- ─── Hero ─── -->
+<section class="hero">
+  <div class="hero-badge">Washoku Agent — Bridging Japan &amp; the World</div>
+  <h1>日本の職人を、<br>世界の食卓へ。<br><em>Washoku Talent</em><br><em>for Global Kitchens.</em></h1>
+  <p class="hero-sub">
+    海外レストランと日本の和食職人を結ぶ、専門特化型マッチングエージェント。<br>
+    Connecting world-class restaurants with Japan's finest culinary craftspeople.
+  </p>
+  <div class="hero-cta">
+    <a class="btn-primary" href="#contact">無料相談を申し込む</a>
+    <a class="btn-outline" href="#how">業務フローを見る</a>
+  </div>
+</section>
+
+<!-- ─── About ─── -->
+<section class="about" id="about">
+  <div class="about-visual">
+    <span class="about-visual-kanji">匠</span>
+  </div>
+  <div class="about-text">
+    <p class="section-label">About Us</p>
+    <h2 class="section-title">職人の技を、<br>正しい舞台へ。</h2>
+    <div class="divider"></div>
+    <p class="section-lead">
+      和食エージェントは、寿司・割烹・ラーメン・製麺など各分野の職人と、
+      日本食の本質を求める海外レストランを丁寧にマッチングします。<br><br>
+      単なる人材紹介ではなく、ヒアリングからプロファイリング、
+      日英2言語での提案書作成、フォローアップまでを一貫してサポート。
+      職人が最高のパフォーマンスを発揮できる環境を、共に探します。
+    </p>
+    <br>
+    <p style="font-size:.85rem; color:var(--mid); font-family:'Helvetica Neue',sans-serif; letter-spacing:.03em; font-style:italic;">
+      "We don't just place chefs — we find the right stage for each artisan."
+    </p>
+  </div>
+</section>
+
+<!-- ─── How it works ─── -->
+<section class="how" id="how">
+  <p class="section-label">How It Works</p>
+  <h2 class="section-title">4ステップで完結する<br>マッチング業務フロー</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-bar"></div>
+      <div class="step-num">01</div>
+      <div class="step-icon">🎙️</div>
+      <h3>要件ヒアリング<br><small style="color:rgba(255,255,255,.35);font-size:.8rem;">Requirements</small></h3>
+      <p>ジャンル・派遣期間・予算・求める英語力など、レストラン側のニーズを詳細にヒアリングします。</p>
+    </div>
+    <div class="step">
+      <div class="step-bar"></div>
+      <div class="step-num">02</div>
+      <div class="step-icon">🔍</div>
+      <h3>職人検索・スコアリング<br><small style="color:rgba(255,255,255,.35);font-size:.8rem;">Matching</small></h3>
+      <p>データベースから候補を抽出し、マッチ度・懸念点・推薦理由をスコア付きで提示します。</p>
+    </div>
+    <div class="step">
+      <div class="step-bar"></div>
+      <div class="step-num">03</div>
+      <div class="step-icon">📄</div>
+      <h3>日英提案書の作成<br><small style="color:rgba(255,255,255,.35);font-size:.8rem;">Proposal</small></h3>
+      <p>候補職人のプロフィール・実績を日本語・英語の両言語でまとめた提案書を生成・納品します。</p>
+    </div>
+    <div class="step">
+      <div class="step-bar"></div>
+      <div class="step-num">04</div>
+      <div class="step-icon">✉️</div>
+      <h3>フォローアップ支援<br><small style="color:rgba(255,255,255,.35);font-size:.8rem;">Follow-up</small></h3>
+      <p>商談・面談の打診メール草案を作成。契約条件の確認サポートも行います（法的判断は専門家へ）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Features ─── -->
+<section class="features" id="features">
+  <p class="section-label">Features</p>
+  <h2 class="section-title">選ばれる3つの理由</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🇯🇵</div>
+      <h3>ジャンル特化の職人データベース</h3>
+      <p>
+        寿司・割烹・天ぷら・ラーメン・製麺・菓子など、和食の各カテゴリに精通した職人を網羅。
+        経歴・技術レベル・海外経験・英語力を独自フォーマットで管理しています。
+      </p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌍</div>
+      <h3>日英バイリンガル対応</h3>
+      <p>
+        提案書・メール草案・職人プロフィールはすべて日英2言語で作成。
+        海外レストランのオーナー・シェフへ直接届けられる品質を保ちます。
+      </p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>個人情報の適切な管理</h3>
+      <p>
+        職人の個人情報は専用データベースのみで管理。
+        ビザ・就労許可などの法的事項は必ず専門家への確認を推奨し、
+        安全・誠実なプロセスを徹底します。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Stats ─── -->
+<div class="stats">
+  <div>
+    <div class="stat-num">120<span style="font-size:2rem;">+</span></div>
+    <div class="stat-label">登録職人数<br>Registered Artisans</div>
+  </div>
+  <div>
+    <div class="stat-num">18</div>
+    <div class="stat-label">対応国・地域<br>Countries Served</div>
+  </div>
+  <div>
+    <div class="stat-num">95<span style="font-size:2rem;">%</span></div>
+    <div class="stat-label">マッチング満足度<br>Satisfaction Rate</div>
+  </div>
+  <div>
+    <div class="stat-num">48<span style="font-size:1.5rem;">h</span></div>
+    <div class="stat-label">初回提案までの目安<br>Time to First Proposal</div>
+  </div>
+</div>
+
+<!-- ─── Testimonials ─── -->
+<section class="testimonials">
+  <p class="section-label">Voices</p>
+  <h2 class="section-title">海外レストランからの声</h2>
+  <div class="testimonials-grid">
+    <div class="testimonial-card">
+      <blockquote>
+        We were struggling to find an authentic sushi chef who could communicate with our front-of-house team. Washoku Agent found us a perfect match within days — both technically brilliant and genuinely warm with guests.
+      </blockquote>
+      <div class="testimonial-author">Executive Chef, London</div>
+      <div class="testimonial-role">Omakase Restaurant, UK</div>
+    </div>
+    <div class="testimonial-card">
+      <blockquote>
+        日英両対応の提案書がとても丁寧で、社内での稟議もスムーズに通りました。
+        職人さんのプロフィールが充実しているため、面談前から信頼感がありました。
+      </blockquote>
+      <div class="testimonial-author">オーナー・シェフ（ニューヨーク）</div>
+      <div class="testimonial-role">割烹レストラン、USA</div>
+    </div>
+    <div class="testimonial-card">
+      <blockquote>
+        The follow-up support after placement was outstanding. They handled all the initial communication professionally and with a tone that represented our restaurant's values well.
+      </blockquote>
+      <div class="testimonial-author">Restaurant Director, Singapore</div>
+      <div class="testimonial-role">Japanese Fine Dining, SG</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<section class="cta-section" id="contact">
+  <p class="section-label">Contact</p>
+  <h2 class="section-title">まずは、無料相談から。<br><span style="font-size:60%;color:rgba(255,255,255,.5);">Start with a free consultation.</span></h2>
+  <p>要件をお聞かせいただければ、48時間以内に候補職人の初回プロポーザルをお送りします。</p>
+  <form class="cta-form" onsubmit="handleSubmit(event)">
+    <input type="email" placeholder="your@restaurant.com" required>
+    <button type="submit" class="btn-primary">相談する</button>
+  </form>
+  <p style="margin-top:20px; font-size:.75rem; color:rgba(255,255,255,.3); font-family:'Helvetica Neue',sans-serif;">
+    ※ ビザ・就労許可等の法的判断は行いません。専門家への確認を推奨します。<br>
+    Legal matters (visas, work permits) are outside our scope — we always recommend consulting a qualified expert.
+  </p>
+</section>
+
+<!-- ─── Footer ─── -->
+<footer>
+  <div class="footer-logo">和食<span>エージェント</span> / Washoku Agent</div>
+  <div class="footer-note">
+    © 2026 和食エージェント. All rights reserved.<br>
+    職人の個人情報は厳重に管理しています。
+  </div>
+</footer>
+
+<script>
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // Intersection observer for fade-in
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.step, .feature-card, .testimonial-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity .5s ease, transform .5s ease';
+    io.observe(el);
+  });
+
+  // CTA form
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    btn.textContent = '送信しました ✓';
+    btn.style.background = '#27ae60';
+    e.target.querySelector('input').value = '';
+  }
+</script>
+</body>
+</html>
